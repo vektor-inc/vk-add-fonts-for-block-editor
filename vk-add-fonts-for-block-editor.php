@@ -17,7 +17,7 @@
 
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
-// vendor がない配布物でも、フォント追加機能を停止させない。
+// Keep font features available even when the package has no vendor directory. / vendor がない配布物でも、フォント追加機能を停止させない。
 $autoload_file = plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 if ( file_exists( $autoload_file ) ) {
 	require_once $autoload_file;
@@ -27,27 +27,27 @@ if ( file_exists( $autoload_file ) ) {
 		'vk-add-fonts-for-block-editor'
 	);
 	$my_update_checker->setBranch( 'main' );
-	// 添付 zip がない場合にタグやブランチのソース zip へ進ませない。
+	// Do not fall back to tag or branch source archives when the release zip is missing. / 添付 zip がない場合にタグやブランチのソース zip へ進ませない。
 	$vcs_api = $my_update_checker->getVcsApi();
 	$vcs_api->enableReleaseAssets( '/^vk-add-fonts-for-block-editor\.zip$/', $vcs_api::REQUIRE_RELEASE_ASSETS );
 	add_filter(
 		$my_update_checker->getUniqueName( 'vcs_update_detection_strategies' ),
 		/**
-		 * 更新元を最新リリースに限定する。
+		 * Limit update sources to the latest release. / 更新元を最新リリースに限定する。
 		 *
-		 * @param array $strategies 更新元の探索手段。
-		 * @return array 最新リリースの探索手段。
+		 * @param array $strategies Available update detection strategies. / 更新元の探索手段。
+		 * @return array Strategies for the latest release. / 最新リリースの探索手段。
 		 */
 		static function ( $strategies ) use ( $vcs_api ) {
 			return array_intersect_key( $strategies, array( $vcs_api::STRATEGY_LATEST_RELEASE => true ) );
 		}
 	);
 } else {
-	// 更新できない管理者に、復旧用 zip の入手先を知らせる。
+	// Tell administrators where to get the recovery zip when updates are unavailable. / 更新できない管理者に、復旧用 zip の入手先を知らせる。
 	add_action(
 		'admin_notices',
 		/**
-		 * 更新に必要なファイルがない場合、権限のある管理者に復旧手順を表示する。
+		 * Show recovery steps to authorized administrators when update files are missing. / 更新に必要なファイルがない場合、権限のある管理者に復旧手順を表示する。
 		 *
 		 * @return void
 		 */
