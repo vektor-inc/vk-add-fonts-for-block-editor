@@ -20,6 +20,8 @@ Add Google web fonts
 
 == Changelog ==
 
+* [ Bug Fix ] Fixed an issue where installing the plugin from the zip file added random characters to the plugin folder name.
+
 = 0.2.0.7 =
 * [ Bug Fix ] Fixed an issue where automatic updates stopped working after updating from 0.2.0.4 or 0.2.0.5.
 
