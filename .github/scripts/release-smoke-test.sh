@@ -7,7 +7,6 @@ tests_port=${3:-9301}
 plugin_name=vk-add-fonts-for-block-editor
 work_dir=$(mktemp -d)
 plugin_dir="$work_dir/$plugin_name"
-mkdir -p "$plugin_dir"
 
 cleanup() {
   if [[ -f "$work_dir/.wp-env.json" ]]; then
@@ -18,7 +17,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Check the archive before WordPress can mask missing files.
-unzip -q "$zip_path" -d "$plugin_dir"
+unzip -q "$zip_path" -d "$work_dir"
 test -f "$plugin_dir/$plugin_name.php"
 test -f "$plugin_dir/vendor/autoload.php"
 
