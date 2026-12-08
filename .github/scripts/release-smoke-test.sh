@@ -11,7 +11,7 @@ mkdir -p "$plugin_dir"
 
 cleanup() {
   if [[ -f "$work_dir/.wp-env.json" ]]; then
-    (cd "$work_dir" && npx --yes --package @wordpress/env wp-env stop) || true
+    (cd "$work_dir" && npx --yes --package @wordpress/env@12.3.0 wp-env destroy --force) || true
   fi
   rm -rf "$work_dir"
 }
@@ -38,9 +38,9 @@ cat > "$work_dir/.wp-env.override.json" <<EOF_OVERRIDE
 EOF_OVERRIDE
 
 # Activate the packaged plugin and verify its registered state.
-(cd "$work_dir" && npx --yes --package @wordpress/env wp-env start)
-(cd "$work_dir" && npx --yes --package @wordpress/env wp-env run cli wp plugin activate "$plugin_name")
-(cd "$work_dir" && npx --yes --package @wordpress/env wp-env run cli wp plugin is-active "$plugin_name")
+(cd "$work_dir" && npx --yes --package @wordpress/env@12.3.0 wp-env start)
+(cd "$work_dir" && npx --yes --package @wordpress/env@12.3.0 wp-env run cli wp plugin activate "$plugin_name")
+(cd "$work_dir" && npx --yes --package @wordpress/env@12.3.0 wp-env run cli wp plugin is-active "$plugin_name")
 
 base_url="http://localhost:$port"
 cookie_file="$work_dir/cookies.txt"
@@ -64,7 +64,7 @@ for page in /wp-admin/ /wp-admin/post-new.php /; do
 done
 
 # wp-env may log warnings even when WordPress hides them from the browser.
-if (cd "$work_dir" && npx --yes --package @wordpress/env wp-env run cli sh -c 'test ! -f /var/www/html/wp-content/debug.log || ! grep -Ei "PHP (Fatal error|Warning|Parse error)" /var/www/html/wp-content/debug.log'); then
+if (cd "$work_dir" && npx --yes --package @wordpress/env@12.3.0 wp-env run cli sh -c 'test ! -f /var/www/html/wp-content/debug.log || ! grep -Ei "PHP (Fatal error|Warning|Parse error)" /var/www/html/wp-content/debug.log'); then
   echo 'Release smoke test passed'
 else
   echo 'PHP error found in debug.log' >&2
