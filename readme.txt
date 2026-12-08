@@ -20,6 +20,8 @@ Add Google web fonts
 
 == Changelog ==
 
+* [ Bug fix ] Fixed a fatal error after automatic updates installed a package without required libraries.
+
 = 0.2.0.5 =
 * [ Other ] Updated "Tested up to" to WordPress 7.2.
 

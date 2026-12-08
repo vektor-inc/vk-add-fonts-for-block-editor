@@ -15,20 +15,43 @@
  * @package vk-add-fonts-for-block-editor
  */
 
-// Composer のファイルを読み込み ( composer install --no-dev ).
-require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
-$my_update_checker = PucFactory::buildUpdateChecker(
-	'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/',
-	__FILE__,
-	'vk-add-fonts-for-block-editor'
-);
-
-// Set the branch that contains the stable release.
-$my_update_checker->setBranch( 'main' );
-
-// $my_update_checker->getVcsApi()->enableReleaseAssets();
+// vendor がない配布物でも、フォント追加機能を停止させない。
+$autoload_file = plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
+if ( file_exists( $autoload_file ) ) {
+	require_once $autoload_file;
+	$my_update_checker = PucFactory::buildUpdateChecker(
+		'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/',
+		__FILE__,
+		'vk-add-fonts-for-block-editor'
+	);
+	$my_update_checker->setBranch( 'main' );
+	// ソース zip へのフォールバックを防ぎ、vendor を含むリリース添付 zip のみを使う。
+	$my_update_checker->getVcsApi()->enableReleaseAssets( '/^vk-add-fonts-for-block-editor\.zip$/', \YahnisElsts\PluginUpdateChecker\v5p5\Vcs\Api::REQUIRE_RELEASE_ASSETS );
+} else {
+	// 更新できない管理者に、復旧用 zip の入手先を知らせる。
+	add_action(
+		'admin_notices',
+		/**
+		 * 更新に必要なファイルがない場合、権限のある管理者に復旧手順を表示する。
+		 *
+		 * @return void
+		 */
+		static function () {
+			if ( ! current_user_can( 'update_plugins' ) ) {
+				return;
+			}
+			?>
+			<div class="notice notice-warning"><p>
+				<?php echo esc_html( __( 'VK Add Fonts for Block Editor の更新に必要なファイルが見つからないため、プラグインの自動更新を停止しています。', 'vk-add-fonts-for-block-editor' ) ); ?>
+				<?php echo esc_html( __( 'GitHub のリリースページから最新版の zip（vk-add-fonts-for-block-editor.zip）をダウンロードして入れ直してください。', 'vk-add-fonts-for-block-editor' ) ); ?>
+				<a href="<?php echo esc_url( 'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/releases/latest' ); ?>"><?php echo esc_html( __( 'リリースページ', 'vk-add-fonts-for-block-editor' ) ); ?></a>
+			</p></div>
+			<?php
+		}
+	);
+}
 
 class Vk_Add_Fonts_For_Block_Editor {
 	/**
