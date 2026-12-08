@@ -15,20 +15,56 @@
  * @package vk-add-fonts-for-block-editor
  */
 
-// Composer のファイルを読み込み ( composer install --no-dev ).
-require_once plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
-$my_update_checker = PucFactory::buildUpdateChecker(
-	'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/',
-	__FILE__,
-	'vk-add-fonts-for-block-editor'
-);
-
-// Set the branch that contains the stable release.
-$my_update_checker->setBranch( 'main' );
-
-// $my_update_checker->getVcsApi()->enableReleaseAssets();
+// Keep font features available even when the package has no vendor directory. / vendor がない配布物でも、フォント追加機能を停止させない。
+$autoload_file = plugin_dir_path( __FILE__ ) . 'vendor/autoload.php';
+if ( file_exists( $autoload_file ) ) {
+	require_once $autoload_file;
+	$my_update_checker = PucFactory::buildUpdateChecker(
+		'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/',
+		__FILE__,
+		'vk-add-fonts-for-block-editor'
+	);
+	$my_update_checker->setBranch( 'main' );
+	// Do not fall back to tag or branch source archives when the release zip is missing. / 添付 zip がない場合にタグやブランチのソース zip へ進ませない。
+	$vcs_api = $my_update_checker->getVcsApi();
+	$vcs_api->enableReleaseAssets( '/^vk-add-fonts-for-block-editor\.zip$/', $vcs_api::REQUIRE_RELEASE_ASSETS );
+	add_filter(
+		$my_update_checker->getUniqueName( 'vcs_update_detection_strategies' ),
+		/**
+		 * Limit update sources to the latest release. / 更新元を最新リリースに限定する。
+		 *
+		 * @param array $strategies Available update detection strategies. / 更新元の探索手段。
+		 * @return array Strategies for the latest release. / 最新リリースの探索手段。
+		 */
+		static function ( $strategies ) use ( $vcs_api ) {
+			return array_intersect_key( $strategies, array( $vcs_api::STRATEGY_LATEST_RELEASE => true ) );
+		}
+	);
+} else {
+	// Tell administrators where to get the recovery zip when updates are unavailable. / 更新できない管理者に、復旧用 zip の入手先を知らせる。
+	add_action(
+		'admin_notices',
+		/**
+		 * Show recovery steps to authorized administrators when update files are missing. / 更新に必要なファイルがない場合、権限のある管理者に復旧手順を表示する。
+		 *
+		 * @return void
+		 */
+		static function () {
+			if ( ! current_user_can( 'update_plugins' ) ) {
+				return;
+			}
+			?>
+			<div class="notice notice-warning"><p>
+				<?php echo esc_html( __( 'VK Add Fonts for Block Editor の更新に必要なファイルが見つからないため、プラグインの自動更新を停止しています。', 'vk-add-fonts-for-block-editor' ) ); ?>
+				<?php echo esc_html( __( 'GitHub のリリースページから最新版の zip（vk-add-fonts-for-block-editor.zip）をダウンロードして入れ直してください。', 'vk-add-fonts-for-block-editor' ) ); ?>
+				<a href="<?php echo esc_url( 'https://github.com/vektor-inc/vk-add-fonts-for-block-editor/releases/latest' ); ?>"><?php echo esc_html( __( 'リリースページ', 'vk-add-fonts-for-block-editor' ) ); ?></a>
+			</p></div>
+			<?php
+		}
+	);
+}
 
 class Vk_Add_Fonts_For_Block_Editor {
 	/**
