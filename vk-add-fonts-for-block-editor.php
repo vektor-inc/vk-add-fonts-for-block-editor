@@ -27,8 +27,21 @@ if ( file_exists( $autoload_file ) ) {
 		'vk-add-fonts-for-block-editor'
 	);
 	$my_update_checker->setBranch( 'main' );
-	// ソース zip へのフォールバックを防ぎ、vendor を含むリリース添付 zip のみを使う。
-	$my_update_checker->getVcsApi()->enableReleaseAssets( '/^vk-add-fonts-for-block-editor\.zip$/', \YahnisElsts\PluginUpdateChecker\v5p5\Vcs\Api::REQUIRE_RELEASE_ASSETS );
+	// 添付 zip がない場合にタグやブランチのソース zip へ進ませない。
+	$vcs_api = $my_update_checker->getVcsApi();
+	$vcs_api->enableReleaseAssets( '/^vk-add-fonts-for-block-editor\.zip$/', $vcs_api::REQUIRE_RELEASE_ASSETS );
+	add_filter(
+		$my_update_checker->getUniqueName( 'vcs_update_detection_strategies' ),
+		/**
+		 * 更新元を最新リリースに限定する。
+		 *
+		 * @param array $strategies 更新元の探索手段。
+		 * @return array 最新リリースの探索手段。
+		 */
+		static function ( $strategies ) use ( $vcs_api ) {
+			return array_intersect_key( $strategies, array( $vcs_api::STRATEGY_LATEST_RELEASE => true ) );
+		}
+	);
 } else {
 	// 更新できない管理者に、復旧用 zip の入手先を知らせる。
 	add_action(
