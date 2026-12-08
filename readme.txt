@@ -4,7 +4,7 @@ Tags:
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0.7
+Stable tag: 0.2.0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,7 @@ Add Google web fonts
 
 == Changelog ==
 
+= 0.2.0.8 =
 * [ Bug Fix ] Fixed an issue where installing the plugin from the zip file added random characters to the plugin folder name.
 
 = 0.2.0.7 =
