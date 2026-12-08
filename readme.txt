@@ -2,9 +2,9 @@
 Contributors: vektor-inc,kurudrive
 Tags: 
 Requires at least: 6.5
-Tested up to: 6.3
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0.4
+Stable tag: 0.2.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,9 @@ Add Google web fonts
 == Screenshots ==
 
 == Changelog ==
+
+= 0.2.0.5 =
+* [ Other ] Updated "Tested up to" to WordPress 7.2.
 
 = 0.2.0 =
 * [ Specification Change ] Change Plugin Name
