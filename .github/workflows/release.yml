@@ -4,51 +4,54 @@ on:
   push:
     tags:
       - "[0-9]+.[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
 
-env:
-  plugin_name: vk-add-fonts-for-block-editor
+permissions:
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24.x
-          check-latest: true
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build and zip
-        run: npm run zip  # ZIPファイルを生成するコマンド
-
-      - name: Create GitHub Release
-        id: create_release
-        uses: softprops/action-gh-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # GitHubトークンを使用
+      - run: npm install
+      - run: npm run zip
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ github.ref_name }}
-          release_name: ${{ github.ref_name }}  # タグ名のみ
-          draft: false
-          prerelease: false
-          files: |
-            dist/vk-add-fonts-for-block-editor.zip  # 生成されたZIPファイルのパス
+          name: release-zip
+          path: dist/vk-add-fonts-for-block-editor.zip
+          if-no-files-found: error
 
-      - name: Upload Release Asset
-        if: steps.create_release.outcome == 'success'
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1.0.1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: dist/vk-add-fonts-for-block-editor.zip  # 元のZIPファイルのパス
-          asset_name: vk-add-fonts-for-block-editor.zip  # 元のZIPファイル名
-          asset_content_type: application/zip
+          node-version: 24.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-zip
+          path: dist
+      - run: bash .github/scripts/release-smoke-test.sh dist/vk-add-fonts-for-block-editor.zip 9300 9301
+
+  release:
+    needs: smoke-test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-zip
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/vk-add-fonts-for-block-editor.zip
