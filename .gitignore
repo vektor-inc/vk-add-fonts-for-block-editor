@@ -1,3 +1,5 @@
 dist/
 # vendor/ is committed on purpose: 0.2.0.4 and 0.2.0.5 update from the "Source code" zip.
 # vendor/ は意図的に git に含める（0.2.0.4・0.2.0.5 は Source code の zip で更新するため）。
+# Remove this exception once no sites running 0.2.0.4 or 0.2.0.5 update from the Source code zip.
+# 0.2.0.4・0.2.0.5 から Source code の zip で更新するサイトがなくなったら、この例外を外す。
