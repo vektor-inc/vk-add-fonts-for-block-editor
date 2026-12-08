@@ -4,7 +4,7 @@ Tags:
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0.6
+Stable tag: 0.2.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,9 @@ Add Google web fonts
 == Screenshots ==
 
 == Changelog ==
+
+= 0.2.0.7 =
+* [ Bug Fix ] Fixed an issue where automatic updates stopped working after updating from 0.2.0.4 or 0.2.0.5.
 
 = 0.2.0.6 =
 * [ Bug Fix ] Fixed a fatal error after automatic updates installed a package without required libraries.
